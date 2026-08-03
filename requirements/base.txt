@@ -1,0 +1,29 @@
+# ============================================================
+#  Base dependencies — shared across all environments.
+#
+#  NOTE: These are pinned-baseline placeholders. Lock exact
+#  versions after the first successful install, or migrate to
+#  a lockfile (uv/pip-tools) for reproducible builds.
+# ============================================================
+
+# --- Web framework ---
+Django>=4.2,<5.0
+djangorestframework>=3.15,<4.0
+
+# --- Auth ---
+djangorestframework-simplejwt>=5.3,<6.0
+
+# --- Database / cache / broker ---
+psycopg2-binary>=2.9,<3.0
+redis>=5.0,<6.0
+
+# --- Async task queue ---
+celery>=5.4,<6.0
+
+# --- API tooling ---
+drf-spectacular>=0.27,<1.0
+django-filter>=24.2,<25.0
+django-cors-headers>=4.3,<5.0
+
+# --- Config ---
+python-dotenv>=1.0,<2.0

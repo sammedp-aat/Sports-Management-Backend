@@ -1,0 +1,126 @@
+# ============================================================
+#  Sports Management Backend — pyproject.toml
+#
+#  Single source of truth for build metadata and Python tooling:
+#  Ruff (lint + format), Black (format), Pytest (test),
+#  Coverage (test coverage).
+#
+#  NOTE: Dependencies are intentionally managed in
+#  `requirements/*.txt` (see requirements/ folder).
+# ============================================================
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+# ============================================================
+#  Project metadata
+# ============================================================
+[project]
+name = "sports-management-backend"
+version = "0.1.0"
+description = "Production-ready Sports Management Django REST API (scaffold)."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Sam" }]
+keywords = ["django", "drf", "rest-api", "sports-management"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Framework :: Django",
+    "Framework :: Django :: 4.2",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries :: Application Frameworks",
+]
+
+# ============================================================
+#  Packaging — treat `config` and `apps` as importable packages
+# ============================================================
+[tool.setuptools.packages.find]
+include = ["config*", "apps*", "tests*"]
+exclude = ["docs*", "scripts*", "docker*"]
+
+# ============================================================
+#  Black — code formatter
+# ============================================================
+[tool.black]
+line-length = 120
+target-version = ["py312"]
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+  \.venv
+  | venv
+  | \.git
+  | \.github
+  | migrations
+  | .*\.html
+)/
+'''
+
+# ============================================================
+#  Ruff — linter (replaces flake8 + isort + pyupgrade)
+# ============================================================
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["config", "apps", "tests"]
+# Exclude the same paths as Black so the two tools never disagree.
+extend-exclude = ["migrations", ".venv", "venv"]
+
+# Rule selection. Django + DRF friendly:
+#   E,F  -> pycodestyle / pyflakes
+#   W    -> pycodestyle warnings
+#   I    -> isort (import ordering)
+#   B    -> bugbear (common bugs)
+#   UP   -> pyupgrade (modern syntax)
+#   C4   -> comprehensions
+#   D    -> pydocstyle (docstrings)
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "C4", "D", "SIM", "ASYNC"]
+# pydocstyle rules are noisy for a scaffold; relax during bootstrap.
+ignore = ["D100", "D104", "D203", "D213"]
+
+[tool.ruff.lint.per-file-ignores]
+# Django migrations should not be linted strictly.
+"**/migrations/*" = ["E501", "D"]
+# Test files may use fixtures/assertions freely.
+"**/tests*" = ["D"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+docstring-code-format = true
+
+# ============================================================
+#  Pytest — test runner
+# ============================================================
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+# pytest-django: create the DB once per session, keep it between runs.
+addopts = "-ra --strict-markers --strict-config"
+python_files = ["test_*.py", "tests.py", "*_tests.py"]
+testpaths = ["tests", "apps"]
+filterwarnings = ["error"]
+
+# ============================================================
+#  Coverage — test coverage reporting
+# ============================================================
+[tool.coverage.run]
+branch = true
+source = ["config", "apps"]
+omit = [
+    "*/migrations/*",
+    "*/tests/*",
+    "*/tests.py",
+    "config/settings/*",
+    "*/manage.py",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 80

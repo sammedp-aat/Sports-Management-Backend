@@ -1,0 +1,51 @@
+# ============================================================
+#  Sports Management Backend — docker-compose
+#
+#  NOTE: Per the initial scaffold, ONLY PostgreSQL + Redis are
+#  defined here. The `web` / `worker` / `beat` / `nginx` services
+#  (and a vector database for AI features) will be added when the
+#  application containers are introduced in a later milestone.
+# ============================================================
+
+version: "3.9"
+
+services:
+  # ---------- PostgreSQL ----------
+  db:
+    image: postgres:16-alpine
+    container_name: sports_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sports_management}
+      POSTGRES_USER: ${POSTGRES_USER:-sports_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sports_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sports_user} -d ${POSTGRES_DB:-sports_management}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ---------- Redis ----------
+  # Used as Celery broker + result backend and (later) vector cache.
+  redis:
+    image: redis:7-alpine
+    container_name: sports_redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:
+  redis_data:

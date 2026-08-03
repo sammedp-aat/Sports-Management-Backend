@@ -1,0 +1,29 @@
+# ============================================================
+#  Dockerfile.dev — development image
+#
+#  Placeholder. Includes hot-reload (runserver) tooling and
+#  dev-only extras so the inner dev loop stays fast.
+#
+#  Build:
+#      docker build -f docker/Dockerfile.dev -t sports-backend:dev .
+# ============================================================
+
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+WORKDIR /app
+
+# Dev + base dependencies in one layer.
+COPY requirements/ requirements/
+RUN pip install -r requirements/dev.txt
+
+COPY . .
+
+# Expose the Django dev server port.
+EXPOSE 8000
+
+# Default command for local development (hot reload).
+CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
