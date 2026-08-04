@@ -10,6 +10,8 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 # Load environment variables from a `.env` file at the project root.
 # python-dotenv does NOT overwrite variables that already exist in
 # the process environment, which keeps Docker / CI overrides working.
@@ -115,14 +117,38 @@ TEMPLATES = [
 # Database / Auth / Internationalization
 # ------------------------------------------------------------------
 
+# ------------------------------------------------------------------
+# PostgreSQL connection — read STRICTLY from environment variables.
+#
+# No hardcoded credentials: every value (DB name, user, password,
+# host, port) must come from the environment. Missing variables fail
+# fast with a clear error instead of silently falling back to a
+# default, so misconfiguration is caught at startup, not at runtime.
+# ------------------------------------------------------------------
+
+_REQUIRED_DB_ENV_VARS = (
+    "POSTGRES_DB",
+    "POSTGRES_USER",
+    "POSTGRES_PASSWORD",
+    "POSTGRES_HOST",
+    "POSTGRES_PORT",
+)
+
+_missing_db_env_vars = [var for var in _REQUIRED_DB_ENV_VARS if not os.environ.get(var)]
+if _missing_db_env_vars:
+    raise ImproperlyConfigured(
+        "Missing required database environment variables: "
+        + ", ".join(_missing_db_env_vars)
+    )
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.environ.get("POSTGRES_DB", "sports_management"),
-        "USER": os.environ.get("POSTGRES_USER", "sports_user"),
-        "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "sports_password"),
-        "HOST": os.environ.get("POSTGRES_HOST", "localhost"),
-        "PORT": os.environ.get("POSTGRES_PORT", "5432"),
+        "NAME": os.environ["POSTGRES_DB"],
+        "USER": os.environ["POSTGRES_USER"],
+        "PASSWORD": os.environ["POSTGRES_PASSWORD"],
+        "HOST": os.environ["POSTGRES_HOST"],
+        "PORT": os.environ["POSTGRES_PORT"],
         # Production-grade connection settings.
         "CONN_MAX_AGE": int(os.environ.get("DB_CONN_MAX_AGE", "60")),
         "CONN_HEALTH_CHECKS": True,
@@ -131,7 +157,7 @@ DATABASES = {
 
 # Use the custom User model from the users app.
 # NOTE: uncomment once `apps/users/models.py` defines `User`.
-# AUTH_USER_MODEL = "users.User"
+AUTH_USER_MODEL = "users.User"
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
