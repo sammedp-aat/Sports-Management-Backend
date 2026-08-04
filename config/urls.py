@@ -18,6 +18,8 @@ from drf_spectacular.views import (
 urlpatterns = [
     # Django admin.
     path("admin/", admin.site.urls),
+    # Versioned API. URL path versioning keeps v1/v2 upgrades clean.
+    path("api/v1/auth/", include("apps.users.urls")),
     # OpenAPI schema (machine-readable).
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     # Interactive docs.
@@ -34,10 +36,9 @@ urlpatterns = [
 ]
 
 # ------------------------------------------------------------------
-# [FUTURE] Wire application routers here as features are added, e.g.
-#   urlpatterns += [
-#       path("api/v1/auth/", include("apps.users.urls")),
+# [FUTURE] Wire remaining application routers here as features are
+#   added, e.g.:
 #       path("api/v1/teams/", include("apps.teams.urls")),
 #       path("api/v1/players/", include("apps.players.urls")),
-#   ]
+#       path("api/v1/matches/", include("apps.matches.urls")),
 # ------------------------------------------------------------------
