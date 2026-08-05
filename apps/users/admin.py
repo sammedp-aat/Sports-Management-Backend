@@ -13,7 +13,7 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
 from django.contrib.auth.forms import UserChangeForm
 
-from apps.users.models import User
+from apps.users.models import Role, User
 
 
 class UserAdminCreationForm(forms.ModelForm):
@@ -78,14 +78,25 @@ class UserAdmin(DjangoUserAdmin):
     form = UserAdminChangeForm
 
     ordering = ("email",)
-    list_display = ("email", "first_name", "last_name", "is_staff", "is_active")
-    list_filter = ("is_staff", "is_superuser", "is_active", "groups")
+    list_display = (
+        "email",
+        "first_name",
+        "last_name",
+        "role",
+        "email_verified",
+        "is_staff",
+        "is_active",
+    )
+    list_filter = ("is_staff", "is_superuser", "is_active", "email_verified", "groups")
     search_fields = ("email", "first_name", "last_name")
     filter_horizontal = ("groups", "user_permissions")
 
     fieldsets = (
         (None, {"fields": ("email", "password")}),
-        ("Personal info", {"fields": ("first_name", "last_name")}),
+        (
+            "Personal info",
+            {"fields": ("first_name", "last_name", "role", "email_verified")},
+        ),
         (
             "Permissions",
             {
@@ -110,3 +121,12 @@ class UserAdmin(DjangoUserAdmin):
             },
         ),
     )
+
+
+@admin.register(Role)
+class RoleAdmin(admin.ModelAdmin):
+    """Admin for the role catalog used in authorization."""
+
+    list_display = ("name", "codename", "description")
+    search_fields = ("name", "codename")
+    ordering = ("codename",)

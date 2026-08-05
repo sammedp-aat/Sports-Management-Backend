@@ -59,6 +59,7 @@ DJANGO_APPS = [
 
 THIRD_PARTY_APPS = [
     "rest_framework",        # Django REST Framework
+    "rest_framework_simplejwt.token_blacklist",  # JWT refresh-token blacklisting
     "corsheaders",           # CORS headers for cross-origin clients
     "django_filters",        # Filtering for list endpoints
     "drf_spectacular",       # OpenAPI schema + Swagger UI
@@ -199,6 +200,11 @@ REST_FRAMEWORK = {
     "DEFAULT_FILTER_BACKENDS": ("django_filters.rest_framework.DjangoFilterBackend",),
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
+    # Rate limiting. "resend_verification" throttles how often a user may
+    # request a new verification email (keyed per authenticated user).
+    "DEFAULT_THROTTLE_RATES": {
+        "resend_verification": os.environ.get("RESEND_VERIFICATION_RATE", "3/hour"),
+    },
     # OpenAPI schema generator.
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     # Versioning strategy.

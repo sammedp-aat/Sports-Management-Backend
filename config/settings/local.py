@@ -6,12 +6,24 @@
 #  that would otherwise slow down the inner dev loop.
 # ============================================================
 
+import os
+
 from .base import *  # noqa: F401,F403
 from .base import BASE_DIR, DEBUG, INSTALLED_APPS, MIDDLEWARE  # noqa: F401
 
 # Debug on + full host access during development.
 DEBUG = True
 ALLOWED_HOSTS = ["*"]
+
+# ------------------------------------------------------------------
+# Email — dev backend prints messages to the console instead of
+# sending them, so password-reset / verification flows can be tested
+# without a mail server. Override EMAIL_BACKEND via env in production.
+# ------------------------------------------------------------------
+
+EMAIL_BACKEND = os.environ.get(
+    "EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend"
+)
 
 # ------------------------------------------------------------------
 # Additional apps only used in local development (e.g. testing tools).
